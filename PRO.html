@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Worky – Co‑Working Space</title>
+  <!-- Font Awesome & Leaflet CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+    body {
+      background: #f2f6fc;
+      color: #0b1e33;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .app-container {
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    /* --- header --- */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      padding: 12px 24px;
+      border-radius: 40px;
+      box-shadow: 0 8px 24px rgba(0,20,50,0.06);
+      margin-bottom: 24px;
+    }
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #0b1e33;
+    }
+    .logo span { color: #2a7de1; }
+    .logo small {
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: #4c6b8a;
+      margin-left: 8px;
+    }
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .points-badge {
+      background: #eaf3ff;
+      padding: 6px 18px;
+      border-radius: 30px;
+      font-weight: 600;
+      color: #1a4f8b;
+    }
+    .points-badge i { margin-right: 6px; color: #f5b342; }
+    .btn {
+      background: #2a7de1;
+      border: none;
+      color: white;
+      padding: 8px 20px;
+      border-radius: 30px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.9rem;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid #2a7de1;
+      color: #2a7de1;
+    }
+    .btn-outline:hover { background: #eaf3ff; }
+    .btn:hover { background: #1a5fbf; }
+
+    /* --- main grid --- */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+    }
+    @media (max-width: 850px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    /* map card */
+    .map-card {
+      background: white;
+      border-radius: 28px;
+      padding: 16px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.02);
+    }
+    #map {
+      height: 400px;
+      border-radius: 20px;
+      background: #dde5ed;
+      width: 100%;
+    }
+
+    /* filters */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin: 16px 0 6px;
+      align-items: center;
+    }
+    .filter-chip {
+      background: #f0f4fb;
+      padding: 6px 16px;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #1d3a5a;
+      cursor: pointer;
+      transition: 0.15s;
+      border: 1.5px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .filter-chip.active {
+      background: #2a7de1;
+      color: white;
+      border-color: #2a7de1;
+    }
+    .filter-chip i { font-size: 0.9rem; }
+
+    /* venue list */
+    .venue-list {
+      background: white;
+      border-radius: 28px;
+      padding: 16px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.02);
+      max-height: 580px;
+      display: flex;
+      flex-direction: column;
+    }
+    .venue-list h3 {
+      font-size: 1rem;
+      color: #2e4e72;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .venue-scroll {
+      overflow-y: auto;
+      flex: 1;
+      padding-right: 4px;
+    }
+    .venue-item {
+      background: #f8faff;
+      padding: 14px 16px;
+      border-radius: 18px;
+      margin-bottom: 10px;
+      border-left: 4px solid #2a7de1;
+      transition: 0.15s;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .venue-item:hover { background: #eef4fe; }
+    .venue-name { font-weight: 600; }
+    .venue-meta {
+      font-size: 0.8rem;
+      color: #4a6a8a;
+      display: flex;
+      gap: 12px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    .venue-meta i { margin-right: 4px; color: #2a7de1; }
+    .checkin-btn {
+      background: #eaf3ff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.75rem;
+      color: #1a4f8b;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .checkin-btn:hover { background: #d4e4ff; }
+
+    /* admin panel */
+    .admin-panel {
+      margin-top: 30px;
+      background: white;
+      border-radius: 28px;
+      padding: 20px 24px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.02);
+    }
+    .admin-panel h3 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+      gap: 16px;
+    }
+    .admin-card {
+      background: #f8faff;
+      padding: 14px 18px;
+      border-radius: 20px;
+      border: 1px solid #e6edf6;
+    }
+    .admin-card .label { font-size: 0.7rem; text-transform: uppercase; color: #4c6b8a; }
+    .admin-card .value { font-size: 1.4rem; font-weight: 700; }
+
+    .input-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0 4px;
+    }
+    .input-group input, .input-group select {
+      padding: 8px 14px;
+      border-radius: 30px;
+      border: 1.5px solid #dce4ef;
+      background: white;
+      flex: 1 1 140px;
+      font-size: 0.9rem;
+    }
+    .input-group input:focus { outline: 2px solid #2a7de1; border-color: transparent; }
+
+    /* toast */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0b1e33;
+      color: white;
+      padding: 14px 28px;
+      border-radius: 60px;
+      font-weight: 500;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      z-index: 999;
+      transition: 0.3s;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; pointer-events: auto; }
+
+    /* utility */
+    .mt-2 { margin-top: 12px; }
+    .flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .text-muted { color: #5f7d9c; font-size: 0.8rem; }
+
+    /* QR modal simulation */
+    .qr-placeholder {
+      background: #eef4fe;
+      border-radius: 20px;
+      padding: 12px 20px;
+      text-align: center;
+      border: 2px dashed #2a7de1;
+      margin: 6px 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="logo">
+      Worky<span>.</span> <small>co‑working</small>
+    </div>
+    <div class="user-area">
+      <span class="points-badge"><i class="fas fa-star"></i> <span id="pointsDisplay">240</span> pts</span>
+      <span style="font-weight:500; font-size:0.9rem;"><i class="fas fa-user-circle"></i> Marwan</span>
+      <button class="btn btn-outline" id="mfaBtn"><i class="fas fa-shield-alt"></i> MFA</button>
+    </div>
+  </header>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+    <!-- LEFT: MAP + FILTERS -->
+    <div class="map-card">
+      <div id="map"></div>
+      <div class="filters" id="filterContainer">
+        <span class="filter-chip active" data-filter="all"><i class="fas fa-th-list"></i> الكل</span>
+        <span class="filter-chip" data-filter="wifi"><i class="fas fa-wifi"></i> Wi‑Fi</span>
+        <span class="filter-chip" data-filter="power"><i class="fas fa-plug"></i> طاقة</span>
+        <span class="filter-chip" data-filter="quiet"><i class="fas fa-volume-mute"></i> هادئ</span>
+        <span class="filter-chip" data-filter="available"><i class="fas fa-clock"></i> متاح الآن</span>
+      </div>
+      <div style="font-size:0.8rem; color:#4a6a8a; margin-top:4px;">
+        <i class="fas fa-map-pin"></i> <span id="venueCount">0</span> مساحة قريبة
+      </div>
+    </div>
+
+    <!-- RIGHT: VENUE LIST -->
+    <div class="venue-list">
+      <h3><span><i class="fas fa-store-alt"></i> المساحات</span> <span style="font-weight:400; font-size:0.8rem;" id="filterLabel">الكل</span></h3>
+      <div class="venue-scroll" id="venueList"></div>
+      <div style="margin-top:8px;">
+        <button class="btn" style="width:100%; padding:10px;" id="scanQRBtn"><i class="fas fa-qrcode"></i> مسح QR – تسجيل نقاط</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div class="admin-panel">
+    <h3><i class="fas fa-user-cog" style="color:#2a7de1;"></i> لوحة التحكم – إدارة المساحات</h3>
+    <div class="admin-grid">
+      <div class="admin-card"><div class="label">إجمالي المساحات</div><div class="value" id="totalVenues">0</div></div>
+      <div class="admin-card"><div class="label">عمليات تسجيل اليوم</div><div class="value" id="todayCheckins">8</div></div>
+      <div class="admin-card"><div class="label">نقاط مستخدمة</div><div class="value" id="usedPoints">120</div></div>
+    </div>
+    <div class="input-group">
+      <input type="text" id="venueNameInput" placeholder="اسم المساحة">
+      <input type="text" id="venueAddressInput" placeholder="العنوان (اختياري)">
+      <select id="venueAmenitiesSelect">
+        <option value="wifi">Wi‑Fi</option>
+        <option value="power">طاقة</option>
+        <option value="quiet">هادئ</option>
+        <option value="wifi,power">Wi‑Fi + طاقة</option>
+        <option value="wifi,power,quiet">كامل</option>
+      </select>
+      <button class="btn" id="addVenueBtn"><i class="fas fa-plus"></i> أضف مساحة</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast">تم!</div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  (function() {
+    "use strict";
+
+    // ---------- DATA ----------
+    let venues = [
+      { id: 1, name: "مكتبة الإسكندرية", lat: 31.2001, lng: 29.9187, amenities: ["wifi","power","quiet"], available: true, points: 10 },
+      { id: 2, name: "كوفي وورك", lat: 31.2357, lng: 29.9763, amenities: ["wifi","power"], available: true, points: 8 },
+      { id: 3, name: "مساحة العبور", lat: 31.1837, lng: 29.8945, amenities: ["wifi","quiet"], available: false, points: 12 },
+      { id: 4, name: "ذا هب – وسط البلد", lat: 31.1982, lng: 29.9073, amenities: ["wifi","power","quiet"], available: true, points: 15 },
+      { id: 5, name: "مقهى الرواد", lat: 31.2105, lng: 29.9421, amenities: ["wifi"], available: true, points: 6 }
+    ];
+
+    let userPoints = 240;
+    let currentFilter = "all";
+    let map, markerLayer;
+
+    // ---------- DOM refs ----------
+    const mapContainer = document.getElementById('map');
+    const venueListEl = document.getElementById('venueList');
+    const venueCount = document.getElementById('venueCount');
+    const pointsDisplay = document.getElementById('pointsDisplay');
+    const filterLabel = document.getElementById('filterLabel');
+    const totalVenuesEl = document.getElementById('totalVenues');
+    const toast = document.getElementById('toast');
+
+    // ---------- helpers ----------
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    // ---------- render venues ----------
+    function renderVenues(filter = "all") {
+      let filtered = venues;
+      if (filter !== "all") {
+        if (filter === "available") {
+          filtered = venues.filter(v => v.available === true);
+        } else {
+          filtered = venues.filter(v => v.amenities.includes(filter));
+        }
+      }
+      // sort by points desc
+      filtered.sort((a,b) => b.points - a.points);
+      venueListEl.innerHTML = '';
+      if (filtered.length === 0) {
+        venueListEl.innerHTML = '<div style="padding:20px; text-align:center; color:#6a8aaa;">لا توجد مسافات تطابق الفلتر</div>';
+        venueCount.textContent = '0';
+        return;
+      }
+      filtered.forEach(v => {
+        const div = document.createElement('div');
+        div.className = 'venue-item';
+        const amenityStr = v.amenities.map(a => {
+          const icons = { wifi:'fa-wifi', power:'fa-plug', quiet:'fa-volume-mute' };
+          return `<i class="fas ${icons[a] || 'fa-check'}" style="font-size:0.65rem;"></i>`;
+        }).join(' ');
+        div.innerHTML = `
+          <div>
+            <div class="venue-name">${v.name}</div>
+            <div class="venue-meta">
+              <span><i class="fas fa-map-pin"></i> ${v.lat.toFixed(4)}, ${v.lng.toFixed(4)}</span>
+              <span>${amenityStr}</span>
+              <span>${v.available ? '<span style="color:#1c8b3c;">● متاح</span>' : '<span style="color:#b33;">● مغلق</span>'}</span>
+              <span><i class="fas fa-star" style="color:#f5b342;"></i> ${v.points} pts</span>
+            </div>
+          </div>
+          <button class="checkin-btn" data-id="${v.id}"><i class="fas fa-qrcode"></i> تسجيل</button>
+        `;
+        venueListEl.appendChild(div);
+      });
+      venueCount.textContent = filtered.length;
+      totalVenuesEl.textContent = venues.length;
+
+      // attach checkin events
+      document.querySelectorAll('.checkin-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const id = parseInt(this.dataset.id);
+          const venue = venues.find(v => v.id === id);
+          if (!venue) return;
+          if (!venue.available) {
+            showToast('❌ هذه المساحة غير متاحة حالياً');
+            return;
+          }
+          userPoints += venue.points;
+          pointsDisplay.textContent = userPoints;
+          showToast(`✅ +${venue.points} نقطة في "${venue.name}"`);
+          // simulate QR check-in effect
+          this.innerHTML = '<i class="fas fa-check"></i> تم';
+          this.style.background = '#c8e0c8';
+          setTimeout(() => {
+            this.innerHTML = '<i class="fas fa-qrcode"></i> تسجيل';
+            this.style.background = '';
+          }, 1800);
+          // update admin
+          document.getElementById('todayCheckins').textContent = parseInt(document.getElementById('todayCheckins').textContent) + 1;
+        });
+      });
+
+      // update map markers
+      updateMapMarkers(filtered);
+    }
+
+    // ---------- map ----------
+    function initMap() {
+      map = L.map('map').setView([31.2001, 29.9187], 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '©️ OpenStreetMap'
+      }).addTo(map);
+      markerLayer = L.layerGroup().addTo(map);
+      renderVenues(currentFilter);
+    }
+
+    function updateMapMarkers(venueArray) {
+      markerLayer.clearLayers();
+      venueArray.forEach(v => {
+        const color = v.available ? '#2a7de1' : '#b33';
+        const marker = L.circleMarker([v.lat, v.lng], {
+          radius: 10,
+          fillColor: color,
+          color: '#fff',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.8
+        }).addTo(markerLayer);
+        marker.bindPopup(`<b>${v.name}</b><br>${v.amenities.join(', ')}<br>${v.available ? '✅ متاح' : '❌ غير متاح'}<br>⭐ ${v.points} pts`);
+      });
+    }
+
+    // ---------- filters ----------
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', function() {
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        this.classList.add('active');
+        currentFilter = this.dataset.filter;
+        const labels = { all:'الكل', wifi:'Wi‑Fi', power:'طاقة', quiet:'هادئ', available:'متاح الآن' };
+        filterLabel.textContent = labels[currentFilter] || currentFilter;
+        renderVenues(currentFilter);
+      });
+    });
+
+    // ---------- add venue ----------
+    document.getElementById('addVenueBtn').addEventListener('click', function() {
+      const nameInput = document.getElementById('venueNameInput');
+      const addrInput = document.getElementById('venueAddressInput');
+      const select = document.getElementById('venueAmenitiesSelect');
+      const name = nameInput.value.trim();
+      if (!name) { showToast('⚠️ ادخل اسم المساحة'); return; }
+      const amenities = select.value.split(',');
+      // generate random coords near Alex
+      const lat = 31.18 + (Math.random() * 0.08);
+      const lng = 29.89 + (Math.random() * 0.12);
+      const newVenue = {
+        id: Date.now(),
+        name: name,
+        lat: lat,
+        lng: lng,
+        amenities: amenities,
+        available: true,
+        points: Math.floor(Math.random() * 12) + 5
+      };
+      venues.push(newVenue);
+      renderVenues(currentFilter);
+      nameInput.value = '';
+      addrInput.value = '';
+      showToast(`✅ تم إضافة "${name}"`);
+    });
+
+    // ---------- QR scan simulation ----------
+    document.getElementById('scanQRBtn').addEventListener('click', function() {
+      // pick random available venue
+      const avail = venues.filter(v => v.available);
+      if (avail.length === 0) { showToast('⚠️ لا توجد مساحات متاحة حالياً'); return; }
+      const randomVenue = avail[Math.floor(Math.random() * avail.length)];
+      userPoints += randomVenue.points;
+      pointsDisplay.textContent = userPoints;
+      showToast(`📱 QR scanned at "${randomVenue.name}" → +${randomVenue.points} pts`);
+      document.getElementById('todayCheckins').textContent = parseInt(document.getElementById('todayCheckins').textContent) + 1;
+    });
+
+    // ---------- MFA simulation ----------
+    document.getElementById('mfaBtn').addEventListener('click', function() {
+      const code = Math.floor(100000 + Math.random() * 900000);
+      showToast(`🔐 رمز MFA: ${code} (محاكاة)`);
+    });
+
+    // ---------- init ----------
+    document.addEventListener('DOMContentLoaded', function() {
+      pointsDisplay.textContent = userPoints;
+      initMap();
+      // fix for leaflet container
+      setTimeout(() => map.invalidateSize(), 300);
+    });
+
+    // handle map resize
+    window.addEventListener('resize', () => {
+      if (map) map.invalidateSize();
+    });
+
+  })();
+</script>
+</body>
+</html>
